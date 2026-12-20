@@ -27,12 +27,12 @@ Folder `dist/` ialah laman statik penuh. Navigasi menggunakan hash (`#/map`), ja
 Disimpan dalam `localStorage` (kunci `misi-daisy-v1`) pada pelayar dan peranti yang sama. Jika localStorage tidak tersedia, kemajuan disimpan dalam memori sepanjang sesi. Jawapan terbuka murid boleh dilihat guru melalui butang **Panduan Guru**.
 
 ## Struktur
-- `src/data.js` : cerita, misi, recap dan ganjaran
-- `src/storage.js` : simpanan kemajuan (localStorage)
-- `src/router.js` : navigasi berasaskan hash
-- `src/components/` : Daisy, Bins (leraian), Order (urutan), komponen biasa
-- `src/pages/` : Utama, Cerita, Taklimat, Peta, Misi, Log Misi, Rumusan, Pencapaian
-- `src/styles.css` : tema dunia glitch
+- `data.js` : cerita, misi, recap dan ganjaran
+- `storage.js` : simpanan kemajuan (localStorage)
+- `router.js` : navigasi berasaskan hash
+- `components/` : Daisy, Bins (leraian), Order (urutan), komponen biasa
+- `pages/` : Utama, Cerita, Taklimat, Peta, Misi, Log Misi, Rumusan, Pencapaian
+- `styles.css` : tema dunia glitch
 
 ## Render (Static Site)
 - Build Command: `npm install && npm run build`

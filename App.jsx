@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { useProgress } from './storage.js';
 import { go, useRoute } from './router.js';
-import { Modal } from './components/Common.jsx';
-import Home from './pages/Home.jsx';
-import Story from './pages/Story.jsx';
-import Brief from './pages/Brief.jsx';
-import MapPage from './pages/MapPage.jsx';
-import Mission from './pages/Mission.jsx';
-import Recap from './pages/Recap.jsx';
-import Final from './pages/Final.jsx';
-import Achievements from './pages/Achievements.jsx';
+import { Modal } from './Common.jsx';
+import Home from './Home.jsx';
+import Story from './Story.jsx';
+import Brief from './Brief.jsx';
+import MapPage from './MapPage.jsx';
+import Mission from './Mission.jsx';
+import Recap from './Recap.jsx';
+import Final from './Final.jsx';
+import Achievements from './Achievements.jsx';
 
 export default function App() {
   const [g, up, reset] = useProgress();

@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import Bins from './Bins.jsx';
+import Order from './Order.jsx';
+import Daisy from './Daisy.jsx';
+import { Hint, Say, Scene } from './Common.jsx';
+import { inc } from './storage.js';
+import { go } from './router.js';
+import { M1I, M2, M2_INIT, M3, M3_INIT, M3_OPT, M4, M4A_ORDER, M4_INIT, NM, RW } from './data.js';
+
+export default function Mission({ n, g, up }) {
+  const [ph, setPh] = useState(0);
+  const [fb, setFb] = useState(null);
+  const [txt, setTxt] = useState(g.ans.m4c || '');
+  const [nm, ic, sk] = NM[n - 1];
+
+  const fin = () => {
+    up((s) => {
+      if (!s.done.includes(n)) s.done.push(n);
+      return s;
+    });
+    setPh(99);
+  };
+
+  if (ph === 99) {
+    const r = RW[n - 1];
+    return (
+      <div className="pn rw">
+        <div className="ic">{r[0]}</div>
+        {n < 4 ? <div className="shard">◆</div> : <div className="portal"><div className="pd"><Daisy m="cheer" s={120} /></div></div>}
+        <h2>{r[1]}</h2>
+        <p>{r[2]}</p>
+        <button className="btn y" onClick={() => go('r' + n)}>📓 Lihat Log Misi</button>
+      </div>
+    );
+  }
+
+  let say;
+  let body;
+  if (n === 1) {
+    say = ['worry', 'Pusat kawalan terlalu besar untuk dibaiki sekali gus! Bantu saya pecahkan kepada tiga bahagian. Hati-hati, ada kad yang tidak berkaitan.'];
+    body = (
+      <Bins k="m1" bins={['⚡ Bekalan kuasa', '📶 Sistem komunikasi', '🌀 Sistem portal', '🗑️ Tidak diperlukan']} items={M1I} onOk={fin} up={up}
+        hint="Setiap bahagian ada tiga kad: periksa, sambung dan uji. Kad tentang dinding dan lagu tidak membantu memulihkan portal." />
+    );
+  } else if (n === 2) {
+    say = ['think', 'Jambatan ini hanya boleh dibina jika setiap langkah dibuat pada masa yang tepat. Kabel mesti dibaiki sebelum kuasa dihidupkan, dan jambatan mesti diuji sebelum saya menyeberang.'];
+    body = <Order k="m2" steps={M2} init={M2_INIT} onOk={fin} up={up} hint="Fikir apa yang mesti siap sebelum setiap langkah. Langkah pertama ialah memeriksa kabel dan langkah terakhir ialah menyeberang." />;
+  } else if (n === 3) {
+    say = ['think', 'Saya jumpa pelan menara ini, tetapi nampaknya ada satu tugasan tertinggal dan satu kesilapan urutan. Kita semak dalam dua bahagian.'];
+    body =
+      ph === 0 ? (
+        <div>
+          <h3>Bahagian 1: Tugasan manakah yang tertinggal?</h3>
+          <p>Pelan: kuasa → hantar mesej → hidupkan pemancar → semak mesej.</p>
+          {M3_OPT.map((o) => (
+            <button key={o[0]} className="opt" onClick={() => {
+              if (!o[2]) inc(up, 'at', 'm3a');
+              setFb({ t: o[1], ok: !!o[2] });
+              if (o[2]) setTimeout(() => { setFb(null); setPh(1); }, 1400);
+            }}>{o[0]}</button>
+          ))}
+          {fb && <p className={'fb ' + (fb.ok ? 'ok' : 'no')}>{fb.t}</p>}
+          <Hint k="m3a" text="Perhatikan: mesej dihantar melalui pemancar dan satu alat lagi yang perlu disambung kepadanya." up={up} />
+        </div>
+      ) : (
+        <div>
+          <h3>Bahagian 2: Betulkan urutan pelan</h3>
+          <Order k="m3b" steps={M3} init={M3_INIT} onOk={fin} up={up} hint="Kuasa dahulu, kemudian pemancar. Antena disambung kepada pemancar. Mesej dihantar selepas semua siap, dan disemak paling akhir." />
+        </div>
+      );
+  } else {
+    say = ['cheer', 'Semua serpihan kod sudah ada, tetapi portal belum stabil. Bina pelan pulang: leraikan, susun, kemudian terangkan dengan kata-kata kamu!'];
+    if (ph === 0)
+      body = (
+        <div>
+          <h3>Bahagian 1: Leraikan “Menyediakan portal untuk perjalanan pulang”</h3>
+          <Bins k="m4a" bins={['🔋 Menyediakan tenaga portal', '🧭 Menetapkan destinasi', '🧪 Menguji dan menggunakan portal']}
+            items={M4A_ORDER.map((i) => ({ id: M4[i].id, t: M4[i].t, b: M4[i].b }))} onOk={() => setPh(1)} up={up}
+            hint="Setiap bahagian ada dua kad. Tenaga: cas dan sambung. Destinasi: pilih dan masukkan koordinat. Ujian: uji dan benarkan masuk." />
+        </div>
+      );
+    else if (ph === 1)
+      body = (
+        <div>
+          <h3>Bahagian 2: Susun langkah akhir</h3>
+          <p>Portal mesti diuji sebelum Daisy masuk. Langkah yang bebas boleh disusun dalam mana-mana urutan.</p>
+          <Order k="m4b" steps={M4} init={M4_INIT} onOk={() => setPh(2)} up={up} hint="Tenaga dan destinasi boleh disiapkan dahulu mengikut apa-apa urutan. Ujian hanya selepas kedua-duanya siap." />
+        </div>
+      );
+    else
+      body = (
+        <div>
+          <h3>Bahagian 3: Terangkan pelan kamu</h3>
+          <p>Nyatakan tugasan besar yang kamu selesaikan dan dua tugasan kecil yang membantu menyelesaikannya.</p>
+          <textarea aria-label="Jawapan kamu" value={txt} placeholder="Tulis jawapan kamu di sini…"
+            onChange={(e) => { const v = e.target.value; setTxt(v); up((s) => { s.ans.m4c = v; return s; }); }} />
+          <p className="mu">Jawapan ini disimpan untuk guru dan tidak dinilai secara automatik.</p>
+          <button className="btn y" disabled={txt.trim().length < 15} onClick={fin}>🚀 Buka Portal</button>
+        </div>
+      );
+  }
+
+  return (
+    <div>
+      <span className="tag">Misi {n}</span>
+      <span className="tag">{sk}</span>
+      <h2>{nm}</h2>
+      <Scene ic={ic} ok={g.done.includes(n)} />
+      <Say m={say[0]} t={say[1]} />
+      <div className="pn">{body}</div>
+    </div>
+  );
+}
