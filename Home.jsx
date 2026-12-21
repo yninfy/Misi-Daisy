@@ -4,7 +4,7 @@ import { go } from './router.js';
 export default function Home({ has, up, openModal }) {
   return (
     <div className="hero">
-      <Daisy m="worry" s={150} />
+      <Daisy m="happy" s={150} />
       <h1 className="gl">Misi Daisy:<br />Keluar dari Dunia Glitch</h1>
       <p className="mu">Asas Sains Komputer · Tingkatan 1 · Teknik Leraian dan Langkah Tertib</p>
       <div className="row c">
