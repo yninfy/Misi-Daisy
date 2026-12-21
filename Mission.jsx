@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Bins from './Bins.jsx';
 import Order from './Order.jsx';
 import Daisy from './Daisy.jsx';
@@ -9,6 +9,11 @@ import { M1I, M2, M2_INIT, M3, M3_INIT, M3_OPT, M4, M4A_ORDER, M4_INIT, NM, RW }
 
 export default function Mission({ n, g, up }) {
   const [ph, setPh] = useState(0);
+  const [mood, setMood] = useState(null);
+  const tries = useRef({});
+  useEffect(() => setMood(null), [ph]);
+  const bad = (k) => { tries.current[k] = (tries.current[k] || 0) + 1; setMood(tries.current[k] >= 3 ? 'sad' : 'worry'); };
+  const think = () => setMood('think');
   const [fb, setFb] = useState(null);
   const [txt, setTxt] = useState(g.ans.m4c || '');
   const [nm, ic, sk] = NM[n - 1];
@@ -27,6 +32,7 @@ export default function Mission({ n, g, up }) {
       <div className="pn rw">
         <div className="ic">{r[0]}</div>
         {n < 4 ? <div className="shard">◆</div> : <div className="portal"><div className="pd"><Daisy m="cheer" s={120} /></div></div>}
+        {n < 4 && <Daisy m="cheer" s={150} />}
         <h2>{r[1]}</h2>
         <p>{r[2]}</p>
         <button className="btn y" onClick={() => go('r' + n)}>📓 Lihat Log Misi</button>
@@ -39,12 +45,12 @@ export default function Mission({ n, g, up }) {
   if (n === 1) {
     say = ['worry', 'Pusat kawalan terlalu besar untuk dibaiki sekali gus! Bantu saya pecahkan kepada tiga bahagian. Hati-hati, ada kad yang tidak berkaitan.'];
     body = (
-      <Bins k="m1" bins={['⚡ Bekalan kuasa', '📶 Sistem komunikasi', '🌀 Sistem portal', '🗑️ Tidak diperlukan']} items={M1I} onOk={fin} up={up}
+      <Bins k="m1" onBad={bad} onUse={think} bins={['⚡ Bekalan kuasa', '📶 Sistem komunikasi', '🌀 Sistem portal', '🗑️ Tidak diperlukan']} items={M1I} onOk={fin} up={up}
         hint="Setiap bahagian ada tiga kad: periksa, sambung dan uji. Kad tentang dinding dan lagu tidak membantu memulihkan portal." />
     );
   } else if (n === 2) {
     say = ['think', 'Jambatan ini hanya boleh dibina jika setiap langkah dibuat pada masa yang tepat. Kabel mesti dibaiki sebelum kuasa dihidupkan, dan jambatan mesti diuji sebelum saya menyeberang.'];
-    body = <Order k="m2" steps={M2} init={M2_INIT} onOk={fin} up={up} hint="Fikir apa yang mesti siap sebelum setiap langkah. Langkah pertama ialah memeriksa kabel dan langkah terakhir ialah menyeberang." />;
+    body = <Order k="m2" onBad={bad} onUse={think} steps={M2} init={M2_INIT} onOk={fin} up={up} hint="Fikir apa yang mesti siap sebelum setiap langkah. Langkah pertama ialah memeriksa kabel dan langkah terakhir ialah menyeberang." />;
   } else if (n === 3) {
     say = ['think', 'Saya jumpa pelan menara ini, tetapi nampaknya ada satu tugasan tertinggal dan satu kesilapan urutan. Kita semak dalam dua bahagian.'];
     body =
@@ -54,27 +60,27 @@ export default function Mission({ n, g, up }) {
           <p>Pelan: kuasa → hantar mesej → hidupkan pemancar → semak mesej.</p>
           {M3_OPT.map((o) => (
             <button key={o[0]} className="opt" onClick={() => {
-              if (!o[2]) inc(up, 'at', 'm3a');
+              if (!o[2]) { inc(up, 'at', 'm3a'); bad('m3a'); } else setMood('happy');
               setFb({ t: o[1], ok: !!o[2] });
               if (o[2]) setTimeout(() => { setFb(null); setPh(1); }, 1400);
             }}>{o[0]}</button>
           ))}
           {fb && <p className={'fb ' + (fb.ok ? 'ok' : 'no')}>{fb.t}</p>}
-          <Hint k="m3a" text="Perhatikan: mesej dihantar melalui pemancar dan satu alat lagi yang perlu disambung kepadanya." up={up} />
+          <Hint k="m3a" onUse={think} text="Perhatikan: mesej dihantar melalui pemancar dan satu alat lagi yang perlu disambung kepadanya." up={up} />
         </div>
       ) : (
         <div>
           <h3>Bahagian 2: Betulkan urutan pelan</h3>
-          <Order k="m3b" steps={M3} init={M3_INIT} onOk={fin} up={up} hint="Kuasa dahulu, kemudian pemancar. Antena disambung kepada pemancar. Mesej dihantar selepas semua siap, dan disemak paling akhir." />
+          <Order k="m3b" onBad={bad} onUse={think} steps={M3} init={M3_INIT} onOk={fin} up={up} hint="Kuasa dahulu, kemudian pemancar. Antena disambung kepada pemancar. Mesej dihantar selepas semua siap, dan disemak paling akhir." />
         </div>
       );
   } else {
-    say = ['cheer', 'Semua serpihan kod sudah ada, tetapi portal belum stabil. Bina pelan pulang: leraikan, susun, kemudian terangkan dengan kata-kata kamu!'];
+    say = ['determined', 'Semua serpihan kod sudah ada, tetapi portal belum stabil. Bina pelan pulang: leraikan, susun, kemudian terangkan dengan kata-kata kamu!'];
     if (ph === 0)
       body = (
         <div>
           <h3>Bahagian 1: Leraikan “Menyediakan portal untuk perjalanan pulang”</h3>
-          <Bins k="m4a" bins={['🔋 Menyediakan tenaga portal', '🧭 Menetapkan destinasi', '🧪 Menguji dan menggunakan portal']}
+          <Bins k="m4a" onBad={bad} onUse={think} bins={['🔋 Menyediakan tenaga portal', '🧭 Menetapkan destinasi', '🧪 Menguji dan menggunakan portal']}
             items={M4A_ORDER.map((i) => ({ id: M4[i].id, t: M4[i].t, b: M4[i].b }))} onOk={() => setPh(1)} up={up}
             hint="Setiap bahagian ada dua kad. Tenaga: cas dan sambung. Destinasi: pilih dan masukkan koordinat. Ujian: uji dan benarkan masuk." />
         </div>
@@ -84,7 +90,7 @@ export default function Mission({ n, g, up }) {
         <div>
           <h3>Bahagian 2: Susun langkah akhir</h3>
           <p>Portal mesti diuji sebelum Daisy masuk. Langkah yang bebas boleh disusun dalam mana-mana urutan.</p>
-          <Order k="m4b" steps={M4} init={M4_INIT} onOk={() => setPh(2)} up={up} hint="Tenaga dan destinasi boleh disiapkan dahulu mengikut apa-apa urutan. Ujian hanya selepas kedua-duanya siap." />
+          <Order k="m4b" onBad={bad} onUse={think} steps={M4} init={M4_INIT} onOk={() => setPh(2)} up={up} hint="Tenaga dan destinasi boleh disiapkan dahulu mengikut apa-apa urutan. Ujian hanya selepas kedua-duanya siap." />
         </div>
       );
     else
@@ -106,7 +112,7 @@ export default function Mission({ n, g, up }) {
       <span className="tag">{sk}</span>
       <h2>{nm}</h2>
       <Scene ic={ic} ok={g.done.includes(n)} />
-      <Say m={say[0]} t={say[1]} />
+      <Say m={mood || say[0]} t={say[1]} />
       <div className="pn">{body}</div>
     </div>
   );

@@ -12,7 +12,7 @@ export const Say = ({ m, t, w = 'Daisy' }) => (
   </div>
 );
 
-export function Hint({ k, text, up }) {
+export function Hint({ k, text, up, onUse }) {
   const [s, setS] = useState(false);
   return (
     <div>
@@ -21,6 +21,7 @@ export function Hint({ k, text, up }) {
         onClick={() => {
           if (!s) inc(up, 'hn', k);
           setS(true);
+          if (onUse) onUse();
         }}
       >
         💡 Petunjuk

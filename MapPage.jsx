@@ -48,7 +48,7 @@ export default function MapPage({ g }) {
           })}
           {cur > -1 && (
             <g transform={`translate(${PT[cur][0] - 34} ${PT[cur][1] - 135})`}>
-              {daisySrc('happy') && <image className="daisy" href={daisySrc('happy')} width="60" height="73" />}
+              {daisySrc('happy') && <image className="daisy" href={daisySrc('happy')} width="70" height="71" />}
             </g>
           )}
         </svg>

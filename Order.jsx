@@ -3,7 +3,7 @@ import { Hint } from './Common.jsx';
 import { inc } from './storage.js';
 
 // Aktiviti urutan: semakan berdasarkan kebergantungan (after), jadi urutan alternatif yang logik diterima.
-export default function Order({ k, steps, init, onOk, up, hint }) {
+export default function Order({ k, steps, init, onOk, up, hint, onBad, onUse }) {
   const [o, setO] = useState(init);
   const [msg, setMsg] = useState([]);
   const [bad, setBad] = useState([]);
@@ -38,7 +38,7 @@ export default function Order({ k, steps, init, onOk, up, hint }) {
       })
     );
     if (!m.length) onOk();
-    else { setMsg(m.slice(0, 2)); setBad(b); }
+    else { setMsg(m.slice(0, 2)); setBad(b); if (onBad) onBad(k); }
   };
 
   return (
@@ -57,7 +57,7 @@ export default function Order({ k, steps, init, onOk, up, hint }) {
       {msg.map((m) => <p key={m} className="fb no">{m}</p>)}
       <div className="row">
         <button className="btn y" onClick={check}>✔ Semak Jawapan</button>
-        <Hint k={k} text={hint} up={up} />
+        <Hint k={k} text={hint} up={up} onUse={onUse} />
       </div>
     </div>
   );

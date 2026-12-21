@@ -9,9 +9,9 @@ export const NM = [
 
 export const STORY = [
   ['worry', 'Hah? Di mana ini? Tadi saya baru menekan butang “Main” pada permainan baharu…'],
-  ['worry', 'Dunia ini penuh glitch! Jambatan hilang, menara senyap dan portal untuk pulang sudah terpadam.'],
+  ['surprise', 'Dunia ini penuh glitch! Jambatan hilang, menara senyap dan portal untuk pulang sudah terpadam.'],
   ['think', 'Ada suara misteri berbisik: “Kumpulkan tiga serpihan kod portal…” Saya tidak boleh buat seorang diri.'],
-  ['happy', 'Kamu pasukan bantuan saya, bukan? Kita pulihkan satu kawasan demi satu kawasan. Jom!'],
+  ['determined', 'Kamu pasukan bantuan saya, bukan? Kita pulihkan satu kawasan demi satu kawasan. Jom!'],
 ];
 
 const M1 = [
@@ -64,10 +64,10 @@ export const M4A_ORDER = [3, 0, 5, 2, 1, 4];
 export const M4_INIT = ['t2', 'd2', 't1', 'c2', 'c1', 'd1'];
 
 export const RC = [
-  { big: 'Memulihkan pusat kawalan portal', k: ['Bekalan kuasa', 'Sistem komunikasi', 'Sistem portal'], ex: 'Tadi kita pecahkan tugasan memulihkan pusat kawalan kepada bekalan kuasa, komunikasi dan portal. Inilah teknik leraian.', q: 'Mengapa tugasan kecil lebih mudah diselesaikan daripada tugasan besar?', tree: true, m: 'cheer' },
+  { big: 'Memulihkan pusat kawalan portal', k: ['Bekalan kuasa', 'Sistem komunikasi', 'Sistem portal'], ex: 'Tadi kita pecahkan tugasan memulihkan pusat kawalan kepada bekalan kuasa, komunikasi dan portal. Inilah teknik leraian.', q: 'Mengapa tugasan kecil lebih mudah diselesaikan daripada tugasan besar?', tree: true, m: 'proud' },
   { big: 'Mengaktifkan jambatan data', k: ['Periksa kabel', 'Sambung kabel', 'Hidupkan kuasa', 'Uji jambatan', 'Daisy menyeberang'], ex: 'Kita menguji jambatan sebelum menyeberang. Langkah yang tertib membantu tugasan dilaksanakan dengan betul.', q: 'Apakah akibatnya jika Daisy menyeberang sebelum jambatan diuji?', m: 'happy' },
   { big: 'Mengaktifkan menara komunikasi', k: ['Hidupkan kuasa', 'Hidupkan pemancar', 'Sambung antena', 'Hantar mesej', 'Semak mesej'], ex: 'Pelan yang baik tidak mempunyai tugasan tertinggal dan urutannya logik. Tadi kamu menyemak leraian dan urutan sekali gus.', q: 'Bagaimanakah kamu boleh menyemak sama ada sesuatu pelan sudah lengkap?', m: 'think' },
-  { big: 'Menyediakan portal untuk perjalanan pulang', k: ['Menyediakan tenaga portal', 'Menetapkan destinasi', 'Menguji dan menggunakan portal'], ex: 'Kali ini kita gabungkan dua kemahiran: pecahkan tugasan besar dahulu, kemudian susun langkahnya secara tertib.', q: 'Berikan satu tugasan harian yang perlu dileraikan dan disusun langkahnya.', tree: true, m: 'cheer' },
+  { big: 'Menyediakan portal untuk perjalanan pulang', k: ['Menyediakan tenaga portal', 'Menetapkan destinasi', 'Menguji dan menggunakan portal'], ex: 'Kali ini kita gabungkan dua kemahiran: pecahkan tugasan besar dahulu, kemudian susun langkahnya secara tertib.', q: 'Berikan satu tugasan harian yang perlu dileraikan dan disusun langkahnya.', tree: true, m: 'proud' },
 ];
 
 export const RW = [

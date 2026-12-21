@@ -3,7 +3,7 @@ import { Hint } from './Common.jsx';
 import { inc } from './storage.js';
 
 // Aktiviti leraian: letakkan kad tugasan kecil pada bahagian yang sesuai.
-export default function Bins({ k, bins, items, onOk, up, hint }) {
+export default function Bins({ k, bins, items, onOk, up, hint, onBad, onUse }) {
   const [loc, setLoc] = useState({});
   const [sel, setSel] = useState(null);
   const [bad, setBad] = useState([]);
@@ -45,6 +45,7 @@ export default function Bins({ k, bins, items, onOk, up, hint }) {
     if (!b.length) onOk();
     else {
       setBad(b);
+      if (onBad) onBad(k);
       setMsg(`${b.length} kad belum tepat (bertanda merah). Fikir: kad ini membantu bahagian yang mana? Kad yang tidak berkaitan perlu diketepikan.`);
     }
   };
@@ -66,7 +67,7 @@ export default function Bins({ k, bins, items, onOk, up, hint }) {
       {msg && <p className="fb no">{msg}</p>}
       <div className="row">
         <button className="btn y" onClick={check}>✔ Semak Jawapan</button>
-        <Hint k={k} text={hint} up={up} />
+        <Hint k={k} text={hint} up={up} onUse={onUse} />
       </div>
     </div>
   );
