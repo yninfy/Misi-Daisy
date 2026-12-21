@@ -1,4 +1,4 @@
-import Daisy from './Daisy.jsx';
+import { daisySrc } from './Daisy.jsx';
 import { NM } from './data.js';
 import { go } from './router.js';
 
@@ -48,7 +48,7 @@ export default function MapPage({ g }) {
           })}
           {cur > -1 && (
             <g transform={`translate(${PT[cur][0] - 34} ${PT[cur][1] - 135})`}>
-              <Daisy m="happy" s={66} />
+              {daisySrc('happy') && <image className="daisy" href={daisySrc('happy')} width="60" height="73" />}
             </g>
           )}
         </svg>
