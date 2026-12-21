@@ -18,7 +18,7 @@ export default function Recap({ n, g, up }) {
           </>
         )}
       </div>
-      <Say m={r.m} t={r.ex} />
+      <Say type m={r.m} t={r.ex} />
       <div className="pn">
         <h3>🤔 Refleksi</h3>
         <p>{r.q}</p>

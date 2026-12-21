@@ -112,7 +112,7 @@ export default function Mission({ n, g, up }) {
       <span className="tag">{sk}</span>
       <h2>{nm}</h2>
       <Scene ic={ic} ok={g.done.includes(n)} />
-      <Say m={mood || say[0]} t={say[1]} />
+      <Say type m={mood || say[0]} t={say[1]} />
       <div className="pn">{body}</div>
     </div>
   );

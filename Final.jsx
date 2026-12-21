@@ -15,7 +15,7 @@ export default function Final({ g, up }) {
           <span key={x}><span className="chip">{x}</span>{i < 3 && ' → '}</span>
         ))}
       </div>
-      <Say m="proud" t="Hari ini kamu telah menggunakan teknik leraian untuk memecahkan tugasan besar kepada tugasan kecil yang lebih mudah diurus. Kamu juga telah menentukan langkah secara tertib untuk menyelesaikannya." />
+      <Say type m="proud" t="Hari ini kamu telah menggunakan teknik leraian untuk memecahkan tugasan besar kepada tugasan kecil yang lebih mudah diurus. Kamu juga telah menentukan langkah secara tertib untuk menyelesaikannya." />
       <div className="pn">
         <h3>📊 Pencapaian</h3>
         <ul>

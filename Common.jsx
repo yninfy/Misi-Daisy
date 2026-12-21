@@ -1,16 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Daisy from './Daisy.jsx';
 import { inc } from './storage.js';
 
-export const Say = ({ m, t, w = 'Daisy' }) => (
-  <div className="say">
-    <Daisy m={m} s={90} />
-    <div className="bub">
-      <small>{w}</small>
-      {t}
+export function Say({ m, t, w = 'Daisy', type = false, skip = 0, onDone }) {
+  const [n, setN] = useState(type ? 0 : t.length);
+  const idRef = useRef(null);
+  const finish = () => {
+    clearInterval(idRef.current);
+    setN(t.length);
+    if (onDone) onDone();
+  };
+
+  // Kesan menaip: huruf muncul satu demi satu setiap kali teks bertukar.
+  useEffect(() => {
+    if (!type) { setN(t.length); return undefined; }
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { setN(t.length); if (onDone) onDone(); return undefined; }
+    setN(0);
+    let i = 0;
+    idRef.current = setInterval(() => {
+      i += 1;
+      setN(i);
+      if (i >= t.length) { clearInterval(idRef.current); if (onDone) onDone(); }
+    }, t.length > 120 ? 14 : 26);
+    return () => clearInterval(idRef.current);
+  }, [t, type]);
+
+  // Langkau: butang dari luar (skip bertambah) menunjukkan teks penuh serta-merta.
+  useEffect(() => { if (skip) finish(); }, [skip]);
+
+  const typing = type && n < t.length;
+  return (
+    <div className="say">
+      <Daisy m={m} s={90} />
+      <div className="bub" onClick={() => typing && finish()} style={typing ? { cursor: 'pointer' } : undefined}>
+        <small>{w}</small>
+        <div style={{ position: 'relative' }}>
+          <span style={{ visibility: 'hidden' }} aria-hidden="true">{t}</span>
+          <span style={{ position: 'absolute', left: 0, top: 0 }} aria-hidden="true">{t.slice(0, n)}</span>
+          <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{t}</span>
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+}
 
 export function Hint({ k, text, up, onUse }) {
   const [s, setS] = useState(false);
