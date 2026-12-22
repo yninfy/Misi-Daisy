@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Bins from './Bins.jsx';
 import Order from './Order.jsx';
 import Daisy from './Daisy.jsx';
-import { Hint, Say, Scene } from './Common.jsx';
+import { Hint, Popup, Say, Scene } from './Common.jsx';
 import { inc } from './storage.js';
 import { go } from './router.js';
 import { M1I, M2, M2_INIT, M3, M3_INIT, M3_OPT, M4, M4A_ORDER, M4_INIT, NM, RW } from './data.js';
@@ -12,7 +12,15 @@ export default function Mission({ n, g, up }) {
   const [mood, setMood] = useState(null);
   const tries = useRef({});
   useEffect(() => setMood(null), [ph]);
-  const bad = (k) => { tries.current[k] = (tries.current[k] || 0) + 1; setMood(tries.current[k] >= 3 ? 'sad' : 'worry'); };
+  const [pop, setPop] = useState(null);
+  const win = (t, then) => setPop({ id: Date.now(), m: 'cheer', t, ok: true, then });
+  const bad = (k) => {
+    const c = (tries.current[k] = (tries.current[k] || 0) + 1);
+    setMood(c >= 3 ? 'sad' : 'worry');
+    setPop({ id: Date.now(), ok: false, ...(c >= 3
+      ? { m: 'sad', t: 'Jangan putus asa, kamu boleh! Cuba tekan Petunjuk.' }
+      : { m: 'worry', t: c === 2 ? 'Hampir! Baca penjelasan merah dan cuba lagi.' : 'Alamak, belum tepat! Baca penjelasan dan cuba lagi.' }) });
+  };
   const think = () => setMood('think');
   const [fb, setFb] = useState(null);
   const [txt, setTxt] = useState(g.ans.m4c || '');
@@ -23,7 +31,7 @@ export default function Mission({ n, g, up }) {
       if (!s.done.includes(n)) s.done.push(n);
       return s;
     });
-    setPh(99);
+    win(n === 4 ? 'Hebat! Portal sudah sedia!' : 'Hebat! Misi selesai!', () => setPh(99));
   };
 
   if (ph === 99) {
@@ -62,7 +70,7 @@ export default function Mission({ n, g, up }) {
             <button key={o[0]} className="opt" onClick={() => {
               if (!o[2]) { inc(up, 'at', 'm3a'); bad('m3a'); } else setMood('happy');
               setFb({ t: o[1], ok: !!o[2] });
-              if (o[2]) setTimeout(() => { setFb(null); setPh(1); }, 1400);
+              if (o[2]) win('Betul! Tugasan yang tertinggal ialah menyambungkan antena.', () => { setFb(null); setPh(1); });
             }}>{o[0]}</button>
           ))}
           {fb && <p className={'fb ' + (fb.ok ? 'ok' : 'no')}>{fb.t}</p>}
@@ -81,7 +89,7 @@ export default function Mission({ n, g, up }) {
         <div>
           <h3>Bahagian 1: Leraikan “Menyediakan portal untuk perjalanan pulang”</h3>
           <Bins k="m4a" onBad={bad} onUse={think} bins={['🔋 Menyediakan tenaga portal', '🧭 Menetapkan destinasi', '🧪 Menguji dan menggunakan portal']}
-            items={M4A_ORDER.map((i) => ({ id: M4[i].id, t: M4[i].t, b: M4[i].b }))} onOk={() => setPh(1)} up={up}
+            items={M4A_ORDER.map((i) => ({ id: M4[i].id, t: M4[i].t, b: M4[i].b }))} onOk={() => win('Bahagian 1 siap! Tugasan sudah dileraikan.', () => setPh(1))} up={up}
             hint="Setiap bahagian ada dua kad. Tenaga: cas dan sambung. Destinasi: pilih dan masukkan koordinat. Ujian: uji dan benarkan masuk." />
         </div>
       );
@@ -90,7 +98,7 @@ export default function Mission({ n, g, up }) {
         <div>
           <h3>Bahagian 2: Susun langkah akhir</h3>
           <p>Portal mesti diuji sebelum Daisy masuk. Langkah yang bebas boleh disusun dalam mana-mana urutan.</p>
-          <Order k="m4b" onBad={bad} onUse={think} steps={M4} init={M4_INIT} onOk={() => setPh(2)} up={up} hint="Tenaga dan destinasi boleh disiapkan dahulu mengikut apa-apa urutan. Ujian hanya selepas kedua-duanya siap." />
+          <Order k="m4b" onBad={bad} onUse={think} steps={M4} init={M4_INIT} onOk={() => win('Bahagian 2 siap! Langkah sudah tertib.', () => setPh(2))} up={up} hint="Tenaga dan destinasi boleh disiapkan dahulu mengikut apa-apa urutan. Ujian hanya selepas kedua-duanya siap." />
         </div>
       );
     else
@@ -114,6 +122,7 @@ export default function Mission({ n, g, up }) {
       <Scene ic={ic} ok={g.done.includes(n)} />
       <Say type m={mood || say[0]} t={say[1]} />
       <div className="pn">{body}</div>
+      {pop && <Popup key={pop.id} {...pop} onClose={() => { const f = pop.then; setPop(null); if (f) f(); }} />}
     </div>
   );
 }

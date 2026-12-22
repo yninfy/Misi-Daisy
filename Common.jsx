@@ -45,6 +45,30 @@ export function Say({ m, t, w = 'Daisy', type = false, skip = 0, onDone }) {
   );
 }
 
+export function Popup({ m, t, ok, onClose }) {
+  const done = useRef(false);
+  const close = () => {
+    if (done.current) return;
+    done.current = true;
+    onClose();
+  };
+  useEffect(() => {
+    const id = setTimeout(close, ok ? 1700 : 2600);
+    const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
+    window.addEventListener('keydown', key);
+    return () => { clearTimeout(id); window.removeEventListener('keydown', key); };
+  }, []);
+  return (
+    <div className="pop-ov" role="alert" onClick={close}>
+      <div className={'pop-card ' + (ok ? 'ok' : 'no')}>
+        <Daisy m={m} s={190} />
+        <p>{t}</p>
+        <small>Klik untuk teruskan</small>
+      </div>
+    </div>
+  );
+}
+
 export function Hint({ k, text, up, onUse }) {
   const [s, setS] = useState(false);
   return (

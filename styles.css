@@ -97,3 +97,11 @@ ul,ol{padding-left:1.3em}li{margin:5px 0}
 .avs button.on{border-color:var(--y);background:#3a2c9a}
 input.tx{width:100%;background:#fff;color:#1b1546;border:3px solid var(--p);border-radius:14px;padding:10px 14px;font:inherit;font-size:20px}
 label{display:block;font-weight:600;margin:12px 0 4px;color:var(--c)}
+.pop-ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(5,3,20,.6);padding:16px;cursor:pointer;animation:fadein .2s}
+.pop-card{text-align:center;background:linear-gradient(160deg,#2e2475,#16114a);border:3px solid var(--c);border-radius:28px;padding:18px 30px 14px;max-width:440px;animation:popin .45s cubic-bezier(.3,1.6,.5,1)}
+.pop-card.no{border-color:var(--no);box-shadow:0 0 50px rgba(255,107,129,.45)}
+.pop-card.ok{border-color:var(--ok);box-shadow:0 0 50px rgba(74,222,128,.5)}
+.pop-card p{font-size:24px;font-weight:700;margin:8px 0 6px}
+.pop-card small{color:var(--mu)}
+@keyframes popin{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fadein{from{opacity:0}}
