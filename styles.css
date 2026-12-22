@@ -88,3 +88,12 @@ ul,ol{padding-left:1.3em}li{margin:5px 0}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes enter{to{transform:scale(0);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pf-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.pf{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--pn2);border:2px solid var(--p);border-radius:16px;padding:10px 14px}
+.pf .av{font-size:40px}.pf small{display:block;color:var(--mu)}
+.pf.cur{border-color:var(--y);box-shadow:0 0 16px rgba(255,210,63,.4)}
+.avs{display:flex;flex-wrap:wrap;gap:8px}
+.avs button{font-size:34px;width:62px;height:62px;background:var(--pn2);border:3px solid transparent;border-radius:14px}
+.avs button.on{border-color:var(--y);background:#3a2c9a}
+input.tx{width:100%;background:#fff;color:#1b1546;border:3px solid var(--p);border-radius:14px;padding:10px 14px;font:inherit;font-size:20px}
+label{display:block;font-weight:600;margin:12px 0 4px;color:var(--c)}

@@ -1,11 +1,12 @@
 import { BADGES, NM } from './data.js';
 import { sum } from './Final.jsx';
 
-export default function Achievements({ g }) {
+export default function Achievements({ g, profile }) {
   const sh = Math.min(g.done.filter((x) => x < 4).length, 3);
   return (
     <div>
       <h2>🏅 Pencapaian</h2>
+      {profile && <p className="mu">{profile.avatar} {profile.name}{profile.kelas ? ` · ${profile.kelas}` : ''}</p>}
       <div className="pn c">
         <h3>Serpihan kod portal</h3>
         <div className="sh big" aria-label={`${sh} daripada 3 serpihan`}>

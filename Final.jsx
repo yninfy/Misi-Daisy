@@ -4,7 +4,9 @@ import { go } from './router.js';
 
 export const sum = (o, ...k) => k.reduce((a, x) => a + (o[x] || 0), 0);
 
-export default function Final({ g, up }) {
+const greet = (p, t) => (p ? `${p.name}, ${t[0].toLowerCase()}${t.slice(1)}` : t);
+
+export default function Final({ g, up, profile }) {
   const [show, setShow] = useState(false);
   const t = g.ans.final || '';
   return (
@@ -15,7 +17,7 @@ export default function Final({ g, up }) {
           <span key={x}><span className="chip">{x}</span>{i < 3 && ' → '}</span>
         ))}
       </div>
-      <Say type m="proud" t="Hari ini kamu telah menggunakan teknik leraian untuk memecahkan tugasan besar kepada tugasan kecil yang lebih mudah diurus. Kamu juga telah menentukan langkah secara tertib untuk menyelesaikannya." />
+      <Say type m="proud" t={greet(profile, "Hari ini kamu telah menggunakan teknik leraian untuk memecahkan tugasan besar kepada tugasan kecil yang lebih mudah diurus. Kamu juga telah menentukan langkah secara tertib untuk menyelesaikannya.")} />
       <div className="pn">
         <h3>📊 Pencapaian</h3>
         <ul>
