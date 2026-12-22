@@ -13,7 +13,12 @@ export default function Home({ has, up, openModal, profile }) {
       <h1 className="gl">Misi Daisy:<br />Keluar dari Dunia Glitch</h1>
       <p className="mu">Asas Sains Komputer · Tingkatan 1 · Teknik Leraian dan Langkah Tertib</p>
       {profile && (
-        <p>Hai, <b>{profile.avatar} {profile.name}</b>! <button className="btn g s" onClick={() => go('profil')}>Tukar murid</button></p>
+        <div className="greet">
+          <div className="gav">{profile.avatar}</div>
+          <div className="gh">Hai,</div>
+          <div className="gn">{profile.name}</div>
+          <button className="btn g s" onClick={() => go('profil')}>Tukar murid</button>
+        </div>
       )}
       <div className="row c">
         <button className="btn y" onClick={start}>🚀 Mulakan Pengembaraan</button>

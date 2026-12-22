@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { daisySrc } from './Daisy.jsx';
 import { NM } from './data.js';
 import { go } from './router.js';
@@ -9,9 +10,15 @@ const seg = (a, b) => {
   return `M${a[0]} ${a[1]} C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}`;
 };
 
-export default function MapPage({ g }) {
+export default function MapPage({ g, up }) {
   const cur = NM.findIndex((_, i) => !g.done.includes(i + 1));
   const open = (i) => i === 0 || g.done.includes(i);
+  // Daisy berjalan dari kedudukan terakhir (g.pos) ke misi semasa.
+  const target = Math.min(cur > -1 ? cur : 3, 3);
+  const [from] = useState(g.pos == null ? 0 : g.pos);
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const walking = from !== target && !reduce;
+  useEffect(() => { if (up && g.pos !== target) up((s) => { s.pos = target; return s; }); }, [target]);
   return (
     <div>
       <h2>🗺️ Peta Misi</h2>
@@ -46,11 +53,22 @@ export default function MapPage({ g }) {
               </g>
             );
           })}
-          {cur > -1 && (
-            <g transform={`translate(${PT[cur][0] - 34} ${PT[cur][1] - 135})`}>
-              {daisySrc('happy') && <image className="daisy" href={daisySrc('happy')} width="70" height="71" />}
-            </g>
-          )}
+          {(() => {
+            const T = PT[target];
+            const P0 = PT[walking ? from : target];
+            const img = daisySrc(cur === -1 ? 'cheer' : 'happy');
+            const pic = (cls) => (
+              <g transform="translate(-35 -135)"><image className={cls} href={img} width="70" height="71" /></g>
+            );
+            const m = (T[0] - P0[0]) / 2;
+            const rel = `M0 0 C${m} 0 ${m} ${T[1] - P0[1]} ${T[0] - P0[0]} ${T[1] - P0[1]}`;
+            return (
+              <g transform={`translate(${P0[0]} ${P0[1]})`}>
+                {walking && <animateMotion dur="2.8s" path={rel} fill="freeze" />}
+                {pic(walking ? 'walk' : 'daisy')}
+              </g>
+            );
+          })()}
         </svg>
       </div>
       {g.done.length === 4 && (

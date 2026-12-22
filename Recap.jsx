@@ -1,9 +1,11 @@
 import { Say, Tree } from './Common.jsx';
-import { RC } from './data.js';
+import { RATE, RC } from './data.js';
 import { go } from './router.js';
 
 export default function Recap({ n, g, up }) {
   const r = RC[n - 1];
+  const sel = g.ans['rf' + n];
+  const pick = (k) => up((s) => { s.ans['rf' + n] = k; return s; });
   return (
     <div>
       <h2>📓 Log Misi Daisy: Misi {n}</h2>
@@ -20,10 +22,18 @@ export default function Recap({ n, g, up }) {
       </div>
       <Say type m={r.m} t={r.ex} />
       <div className="pn">
-        <h3>🤔 Refleksi</h3>
+        <h3>🤔 Fikir sejenak</h3>
         <p>{r.q}</p>
-        <textarea aria-label="Jawapan refleksi" style={{ minHeight: 80 }} placeholder="Jawapan kamu (pilihan)" value={g.ans['r' + n] || ''}
-          onChange={(e) => { const v = e.target.value; up((s) => { s.ans['r' + n] = v; return s; }); }} />
+        <h3>Bagaimana kefahaman kamu tentang misi ini?</h3>
+        <div className="rate" role="radiogroup" aria-label="Tahap kefahaman">
+          {Object.entries(RATE).map(([k, v]) => (
+            <button key={k} role="radio" aria-checked={sel === k} className={'rt' + (sel === k ? ' on' : '')} onClick={() => pick(k)}>
+              <span>{v[0]}</span>{v[1]}
+            </button>
+          ))}
+        </div>
+        {sel && <Say type m={RATE[sel][3]} t={RATE[sel][2]} />}
+        {sel && sel !== 'faham' && <button className="btn g" onClick={() => go('m' + n)}>🔁 Ulang Misi Ini</button>}
       </div>
       <button className="btn y" onClick={() => go(n < 4 ? 'map' : 'final')}>{n < 4 ? '🗺️ Kembali ke Peta' : '🏁 Lihat Rumusan Akhir'}</button>
     </div>

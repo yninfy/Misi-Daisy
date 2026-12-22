@@ -11,6 +11,7 @@ import Mission from './Mission.jsx';
 import Recap from './Recap.jsx';
 import Final from './Final.jsx';
 import Achievements from './Achievements.jsx';
+import { RATE } from './data.js';
 
 const tot = (o) => Object.values(o).reduce((a, x) => a + x, 0);
 
@@ -30,10 +31,10 @@ export default function App() {
   let v;
   if (r === 'profil') v = <Profile P={P} />;
   else if (!profile && !open) v = <Profile P={P} />;
-  else if (locked) v = <MapPage g={g} />;
+  else if (locked) v = <MapPage g={g} up={up} />;
   else if (r === 'story') v = <Story name={profile && profile.name} />;
   else if (r === 'brief') v = <Brief />;
-  else if (r === 'map') v = <MapPage g={g} />;
+  else if (r === 'map') v = <MapPage g={g} up={up} />;
   else if (r === 'achievements') v = <Achievements g={g} profile={profile} />;
   else if (r === 'final') v = <Final g={g} up={up} profile={profile} />;
   else if (mm && mm[1] === 'm') v = <Mission key={r} n={n} g={g} up={up} />;
@@ -125,6 +126,7 @@ export default function App() {
                 <br />Misi siap: {d.done.length}/4 · Percubaan semak: {tot(d.at)} · Petunjuk: {tot(d.hn)}
                 <br /><b>Misi 4:</b> {d.ans.m4c || '(belum ada)'}
                 <br /><b>Cabaran akhir:</b> {d.ans.final || '(belum ada)'}
+                <br /><b>Refleksi kendiri:</b> {[1, 2, 3, 4].map((i) => `Misi ${i}: ${d.ans['rf' + i] ? RATE[d.ans['rf' + i]][1] : '-'}`).join(' · ')}
               </div>
             );
           })}

@@ -86,3 +86,9 @@ export const BADGES = [
   ['💡', 'Tanpa Petunjuk', (g) => g.done.length === 4 && !Object.keys(g.hn).length],
   ['🏆', 'Daisy Pulang!', (g) => g.done.includes(4)],
 ];
+
+export const RATE = {
+  faham: ['😄', 'Faham', 'Hebat! Kamu sudah bersedia untuk misi seterusnya.', 'proud'],
+  hampir: ['🙂', 'Hampir faham', 'Tidak mengapa! Kamu boleh mengulang misi ini untuk mengukuhkan kefahaman.', 'think'],
+  ulang: ['🤔', 'Perlu ulang', 'Tiada masalah. Baca semula taklimat, kemudian cuba misi ini sekali lagi bersama saya.', 'determined'],
+};
