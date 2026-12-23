@@ -11,6 +11,7 @@ import Mission from './Mission.jsx';
 import Recap from './Recap.jsx';
 import Final from './Final.jsx';
 import Achievements from './Achievements.jsx';
+import Guru from './Guru.jsx';
 import { RATE } from './data.js';
 
 const tot = (o) => Object.values(o).reduce((a, x) => a + x, 0);
@@ -26,10 +27,11 @@ export default function App() {
   const mm = /^([mr])([1-4])$/.exec(r);
   const n = mm ? +mm[2] : 0;
   const locked = (mm && mm[1] === 'm' && n > 1 && !g.done.includes(n - 1)) || (mm && mm[1] === 'r' && !g.done.includes(n)) || (r === 'final' && !g.done.includes(4));
-  const open = r === 'home' || r === 'profil';
+  const open = r === 'home' || r === 'profil' || r === 'guru';
 
   let v;
-  if (r === 'profil') v = <Profile P={P} />;
+  if (r === 'guru') v = <Guru P={P} />;
+  else if (r === 'profil') v = <Profile P={P} />;
   else if (!profile && !open) v = <Profile P={P} />;
   else if (locked) v = <MapPage g={g} up={up} />;
   else if (r === 'story') v = <Story name={profile && profile.name} />;
@@ -47,6 +49,7 @@ export default function App() {
     ['map', '🗺️ Peta Misi', () => go('map')],
     ['play', '🎮 Permainan', () => go(nextN ? 'm' + nextN : 'final')],
     ['achievements', '🏅 Pencapaian', () => go('achievements')],
+    ['guru', '👩‍🏫 Zon Guru', () => go('guru')],
   ];
 
   return (
@@ -58,7 +61,6 @@ export default function App() {
           {nav.map(([k, t, f]) => (
             <button key={k} className={'btn g s' + (tab === k ? ' cur' : '')} aria-current={tab === k ? 'page' : undefined} onClick={f}>{t}</button>
           ))}
-          <button className="btn g s" onClick={() => setMo('teacher')}>👩‍🏫 Panduan Guru</button>
         </nav>
         {profile && <button className="btn g s" onClick={() => go('profil')} aria-label={`Murid: ${profile.name}. Tukar murid`}>{profile.avatar} {profile.name}</button>}
         <span className="sh" aria-label={`${sh} daripada 3 serpihan kod`}>
@@ -95,41 +97,6 @@ export default function App() {
           <h2>Padam kemajuan{profile ? ` ${profile.name}` : ''}?</h2>
           <p>Semua misi, percubaan dan jawapan murid ini akan dipadam. Profil murid kekal. Tindakan ini tidak boleh dibatalkan.</p>
           <div className="row"><button className="btn dng" onClick={() => { reset(); setMo(null); go('home'); }}>Ya, padam</button></div>
-        </Modal>
-      )}
-      {mo === 'teacher' && (
-        <Modal close={() => setMo(null)}>
-          <h2>👩‍🏫 Panduan Guru</h2>
-          <p><b>Standard Pembelajaran 1.1.2:</b> Menyelesaikan sesuatu tugasan menggunakan teknik leraian dan menentukan langkah secara tertib.</p>
-          <h3>Tujuan misi</h3>
-          <ul>
-            <li><b>Misi 1:</b> meleraikan tugasan besar kepada tiga bahagian dan menolak kad tidak berkaitan.</li>
-            <li><b>Misi 2:</b> menyusun langkah berdasarkan kebergantungan logik.</li>
-            <li><b>Misi 3:</b> menyemak pelan: mengesan tugasan tertinggal dan kesilapan urutan.</li>
-            <li><b>Misi 4:</b> menggabungkan leraian dan urutan, serta menerangkan dengan kata-kata sendiri.</li>
-          </ul>
-          <h3>Soalan perbincangan</h3>
-          <ul>
-            <li>Apakah bezanya memecahkan tugasan dengan menyusun langkah?</li>
-            <li>Adakah langkah yang boleh ditukar tempat? Mengapa?</li>
-            <li>Apa berlaku jika satu tugasan kecil tertinggal?</li>
-          </ul>
-          <h3>Menilai jawapan terbuka</h3>
-          <p>Cari: (1) tugasan besar dinyatakan dengan jelas, (2) sekurang-kurangnya dua tugasan kecil yang relevan, (3) urutan yang logik dengan sebab. Jangan menilai berdasarkan perkataan tertentu sahaja.</p>
-          <h3>Rekod murid pada peranti ini</h3>
-          {P.profiles.length === 0 && <p>Belum ada murid.</p>}
-          {P.profiles.map((p) => {
-            const d = P.progressOf(p.id);
-            return (
-              <div key={p.id} className="pn">
-                <b>{p.avatar} {p.name}</b>{p.kelas ? ` (${p.kelas})` : ''}
-                <br />Misi siap: {d.done.length}/4 · Percubaan semak: {tot(d.at)} · Petunjuk: {tot(d.hn)}
-                <br /><b>Misi 4:</b> {d.ans.m4c || '(belum ada)'}
-                <br /><b>Cabaran akhir:</b> {d.ans.final || '(belum ada)'}
-                <br /><b>Refleksi kendiri:</b> {[1, 2, 3, 4].map((i) => `Misi ${i}: ${d.ans['rf' + i] ? RATE[d.ans['rf' + i]][1] : '-'}`).join(' · ')}
-              </div>
-            );
-          })}
         </Modal>
       )}
     </div>
