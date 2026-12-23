@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { daisySrc } from './Daisy.jsx';
+import Daisy, { daisySrc } from './Daisy.jsx';
 import { NM } from './data.js';
 import { go } from './router.js';
 
@@ -19,6 +19,20 @@ export default function MapPage({ g, up, all }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const walking = from !== target && !reduce;
   useEffect(() => { if (up && g.pos !== target) up((s) => { s.pos = target; return s; }); }, [target]);
+
+  // Selepas Daisy sampai di checkpoint, dia bertanya sama ada murid mahu memulakan misi.
+  const [ask, setAsk] = useState(false);
+  useEffect(() => {
+    if (cur < 0 || (!walking && g.done.length > 0)) return undefined;
+    const id = setTimeout(() => setAsk(true), walking ? 2900 : 600);
+    return () => clearTimeout(id);
+  }, []);
+  useEffect(() => {
+    if (!ask) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setAsk(false); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [ask]);
   return (
     <div>
       <h2>🗺️ Peta Misi</h2>
@@ -73,6 +87,18 @@ export default function MapPage({ g, up, all }) {
       </div>
       {g.done.length === 4 && (
         <div className="row"><button className="btn y" onClick={() => go('final')}>🏁 Rumusan Akhir</button></div>
+      )}
+      {ask && cur > -1 && (
+        <div className="pop-ov ask" role="dialog" aria-modal="true" aria-label="Mulakan misi">
+          <div className="pop-card ok">
+            <Daisy m="determined" s={170} />
+            <p>Kita sudah sampai di {NM[cur][0]}! Nak mula Misi {cur + 1}?</p>
+            <div className="row c">
+              <button className="btn y" autoFocus onClick={() => go('m' + (cur + 1))}>▶ Jom mula!</button>
+              <button className="btn g" onClick={() => setAsk(false)}>Nanti dulu</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

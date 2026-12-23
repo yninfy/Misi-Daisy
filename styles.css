@@ -174,3 +174,4 @@ header nav .btn.cur,header nav .btn.cur:hover,header nav .btn.cur:focus{backgrou
 .opt.okopt{border-color:var(--ok);background:rgba(74,222,128,.18)}
 .opt.badopt{border-color:var(--no);background:rgba(255,107,129,.18)}
 .opt:disabled{cursor:default}
+.pop-ov.ask{cursor:default}
