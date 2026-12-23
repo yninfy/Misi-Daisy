@@ -162,3 +162,12 @@ header nav .btn.cur,header nav .btn.cur:hover,header nav .btn.cur:focus{backgrou
   .pn,.stat,.det{background:#fff!important;color:#000!important;border:1px solid #999!important;box-shadow:none!important}
   .tbl th,.tbl td,.tbl small,.stat b,.stat span,h2,h3,.gd summary,b,.mu{color:#000!important;text-shadow:none!important}
 }
+
+/* ===== Halaman utama ringkas ===== */
+.say.stack{flex-direction:column;align-items:center;gap:6px;margin-bottom:8px}
+.say.stack .bub{border-radius:20px;text-align:center;max-width:640px;font-size:24px;padding:14px 24px}
+.say.stack .bub small{display:none}
+.hero h1{font-size:clamp(30px,4.6vw,54px);margin-top:6px}
+.linkrow{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.lk{background:none;border:0;color:var(--hd);text-decoration:underline;font-size:18px;padding:6px}
+.lk:hover{color:#fff}

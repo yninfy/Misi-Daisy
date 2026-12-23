@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Daisy from './Daisy.jsx';
 import { inc } from './storage.js';
 
-export function Say({ m, t, w = 'Daisy', type = false, skip = 0, onDone }) {
+export function Say({ m, t, w = 'Daisy', type = false, skip = 0, onDone, size = 90, stack = false }) {
   const [n, setN] = useState(type ? 0 : t.length);
   const idRef = useRef(null);
   const finish = () => {
@@ -31,8 +31,8 @@ export function Say({ m, t, w = 'Daisy', type = false, skip = 0, onDone }) {
 
   const typing = type && n < t.length;
   return (
-    <div className="say">
-      <Daisy m={m} s={90} />
+    <div className={'say' + (stack ? ' stack' : '')}>
+      <Daisy m={m} s={size} />
       <div className="bub" onClick={() => typing && finish()} style={typing ? { cursor: 'pointer' } : undefined}>
         <small>{w}</small>
         <div style={{ position: 'relative' }}>

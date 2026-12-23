@@ -40,7 +40,7 @@ export default function App() {
   else if (r === 'final') v = <Final g={g} up={up} profile={profile} />;
   else if (mm && mm[1] === 'm') v = <Mission key={r} n={n} g={g} up={up} />;
   else if (mm) v = <Recap n={n} g={g} up={up} />;
-  else v = <Home has={has} up={up} openModal={setMo} profile={profile} />;
+  else v = <Home has={has} done={g.done.length} up={up} openModal={setMo} profile={profile} />;
 
   const tab = locked || mm ? 'map' : r === 'final' ? 'achievements' : r;
   const nav = [
