@@ -23,7 +23,6 @@ export default function App() {
   const [mo, setMo] = useState(null);
   const has = g.started || g.done.length > 0;
   const sh = Math.min(g.done.filter((x) => x < 4).length, 3);
-  const nextN = [1, 2, 3, 4].find((n) => !g.done.includes(n));
   const mm = /^([mr])([1-4])$/.exec(r);
   const n = mm ? +mm[2] : 0;
   const locked = (mm && mm[1] === 'm' && n > 1 && !g.done.includes(n - 1)) || (mm && mm[1] === 'r' && !g.done.includes(n)) || (r === 'final' && !g.done.includes(4));
@@ -43,11 +42,10 @@ export default function App() {
   else if (mm) v = <Recap n={n} g={g} up={up} />;
   else v = <Home has={has} up={up} openModal={setMo} profile={profile} />;
 
-  const tab = locked ? 'map' : mm && mm[1] === 'm' ? 'play' : r === 'final' ? 'achievements' : r;
+  const tab = locked || mm ? 'map' : r === 'final' ? 'achievements' : r;
   const nav = [
     ['home', '🏠 Utama', () => go('home')],
     ['map', '🗺️ Peta Misi', () => go('map')],
-    ['play', '🎮 Permainan', () => go(nextN ? 'm' + nextN : 'final')],
     ['achievements', '🏅 Pencapaian', () => go('achievements')],
     ['guru', '👩‍🏫 Zon Guru', () => go('guru')],
   ];
