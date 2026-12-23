@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useProgress } from './storage.js';
+import { useKelas, useProgress } from './storage.js';
 import { go, useRoute } from './router.js';
 import { Modal } from './Common.jsx';
 import Home from './Home.jsx';
@@ -18,6 +18,7 @@ const tot = (o) => Object.values(o).reduce((a, x) => a + x, 0);
 
 export default function App() {
   const P = useProgress();
+  const [kelas, setKelas] = useKelas();
   const { g, up, reset, profile } = P;
   const r = useRoute();
   const [mo, setMo] = useState(null);
@@ -25,17 +26,17 @@ export default function App() {
   const sh = Math.min(g.done.filter((x) => x < 4).length, 3);
   const mm = /^([mr])([1-4])$/.exec(r);
   const n = mm ? +mm[2] : 0;
-  const locked = (mm && mm[1] === 'm' && n > 1 && !g.done.includes(n - 1)) || (mm && mm[1] === 'r' && !g.done.includes(n)) || (r === 'final' && !g.done.includes(4));
+  const locked = !kelas && ((mm && mm[1] === 'm' && n > 1 && !g.done.includes(n - 1)) || (mm && mm[1] === 'r' && !g.done.includes(n)) || (r === 'final' && !g.done.includes(4)));
   const open = r === 'home' || r === 'profil' || r === 'guru';
 
   let v;
-  if (r === 'guru') v = <Guru P={P} />;
+  if (r === 'guru') v = <Guru P={P} kelas={kelas} setKelas={setKelas} />;
   else if (r === 'profil') v = <Profile P={P} />;
-  else if (!profile && !open) v = <Profile P={P} />;
-  else if (locked) v = <MapPage g={g} up={up} />;
+  else if (!profile && !open && !kelas) v = <Profile P={P} />;
+  else if (locked) v = <MapPage g={g} up={up} all={kelas} />;
   else if (r === 'story') v = <Story name={profile && profile.name} />;
   else if (r === 'brief') v = <Brief />;
-  else if (r === 'map') v = <MapPage g={g} up={up} />;
+  else if (r === 'map') v = <MapPage g={g} up={up} all={kelas} />;
   else if (r === 'achievements') v = <Achievements g={g} profile={profile} />;
   else if (r === 'final') v = <Final g={g} up={up} profile={profile} />;
   else if (mm && mm[1] === 'm') v = <Mission key={r} n={n} g={g} up={up} />;
@@ -55,6 +56,7 @@ export default function App() {
       <div className="bgl" style={{ '--d': g.done.length }} />
       <header>
         <b>🌀 Misi Daisy</b>
+        {kelas && <span className="tag">🎓 Mod Kelas</span>}
         <nav aria-label="Navigasi utama">
           {nav.map(([k, t, f]) => (
             <button key={k} className={'btn g s' + (tab === k ? ' cur' : '')} aria-current={tab === k ? 'page' : undefined} onClick={f}>{t}</button>

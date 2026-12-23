@@ -1,5 +1,7 @@
 import { Fragment, useState } from 'react';
 import { RATE } from './data.js';
+import { accOf } from './storage.js';
+import { go } from './router.js';
 
 // ===== PIN guru (kawalan ringkas, bukan keselamatan sebenar) =====
 const PIN_KEY = 'misi-daisy-pin';
@@ -57,6 +59,7 @@ function info(d) {
     done, tries,
     status: done === 4 ? 'Siap' : d.started || done || tries ? 'Sedang bermain' : 'Belum mula',
     help: maxTry >= 4 ? `banyak percubaan dalam satu aktiviti (${maxTry}×)` : ulang ? 'memilih "Perlu ulang"' : '',
+    la: accOf(d, 'm1', 'm3a', 'm4a'), ua: accOf(d, 'm2', 'm3b', 'm4b'),
     lt: sum(d.at, 'm1', 'm3a', 'm4a'), lh: sum(d.hn, 'm1', 'm3a', 'm4a'),
     ut: sum(d.at, 'm2', 'm3b', 'm4b'), uh: sum(d.hn, 'm2', 'm3b', 'm4b'),
   };
@@ -78,8 +81,8 @@ function Board({ P }) {
   const avg = n ? (rows.reduce((a, r) => a + r.i.done, 0) / n).toFixed(1) : '0';
 
   const csv = () => {
-    const head = ['Nama', 'Kelas', 'Misi siap', 'Percubaan leraian', 'Petunjuk leraian', 'Percubaan urutan', 'Petunjuk urutan', 'Refleksi M1', 'Refleksi M2', 'Refleksi M3', 'Refleksi M4', 'Jawapan Misi 4', 'Cabaran akhir'];
-    const lines = [head, ...rows.map(({ p, d, i }) => [p.name, p.kelas, i.done, i.lt, i.lh, i.ut, i.uh, ...[1, 2, 3, 4].map((k) => (d.ans['rf' + k] ? RATE[d.ans['rf' + k]][1] : '')), d.ans.m4c, d.ans.final])];
+    const head = ['Nama', 'Kelas', 'Misi siap', 'Percubaan leraian', 'Petunjuk leraian', 'Percubaan urutan', 'Petunjuk urutan', 'Subtugasan betul (cuba 1)', 'Hubungan urutan dipenuhi (cuba 1)', 'Soalan perbezaan', 'Refleksi M1', 'Refleksi M2', 'Refleksi M3', 'Refleksi M4', 'Jawapan Misi 4', 'Cabaran akhir'];
+    const lines = [head, ...rows.map(({ p, d, i }) => [p.name, p.kelas, i.done, i.lt, i.lh, i.ut, i.uh, `${i.la.c}/${i.la.t}`, `${i.ua.c}/${i.ua.t}`, d.ans.beza || '', ...[1, 2, 3, 4].map((k) => (d.ans['rf' + k] ? RATE[d.ans['rf' + k]][1] : '')), d.ans.m4c, d.ans.final])];
     const blob = new Blob(['\uFEFF' + lines.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -115,8 +118,8 @@ function Board({ P }) {
                     <td><b>{p.avatar} {p.name}</b><small>{p.kelas || '-'}</small></td>
                     <td><span className={'st-' + i.status.replace(/\s/g, '')}>{i.status}</span>{i.help && <small className="warn">⚠ Perlu bantuan: {i.help}</small>}</td>
                     <td><div className="bar"><i style={{ width: i.done * 25 + '%' }} /></div>{i.done}/4</td>
-                    <td>{i.lt} / {i.lh}</td>
-                    <td>{i.ut} / {i.uh}</td>
+                    <td>{i.lt} / {i.lh}<small>betul (cuba 1): {i.la.c}/{i.la.t}</small></td>
+                    <td>{i.ut} / {i.uh}<small>dipenuhi (cuba 1): {i.ua.c}/{i.ua.t}</small></td>
                     <td>{[1, 2, 3, 4].map((k) => <span key={k} title={d.ans['rf' + k] ? RATE[d.ans['rf' + k]][1] : 'Belum dinilai'}>{d.ans['rf' + k] ? RATE[d.ans['rf' + k]][0] : '▫️'} </span>)}</td>
                     <td className="noprint"><button className="btn g s" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'Tutup' : 'Butiran'}</button></td>
                   </tr>
@@ -124,6 +127,7 @@ function Board({ P }) {
                     <tr key={p.id + 'd'}><td colSpan={7} className="det">
                       <b>Percubaan semak:</b> {Object.keys(ACT).map((k) => `${ACT[k]}: ${d.at[k] || 0}`).join(' · ')}<br />
                       <b>Petunjuk:</b> {Object.keys(ACT).map((k) => `${ACT[k]}: ${d.hn[k] || 0}`).join(' · ')}<br />
+                      <b>Soalan perbezaan (cuba 1):</b> {d.ans.beza || '(belum dijawab)'}<br />
                       <b>Jawapan Misi 4:</b> {d.ans.m4c || '(belum ada)'}<br />
                       <b>Cabaran akhir:</b> {d.ans.final || '(belum ada)'}
                     </td></tr>
@@ -142,9 +146,24 @@ function Board({ P }) {
 // ===== Panduan Guru =====
 const Sec = ({ t, children, open }) => <details className="pn gd" open={open}><summary>{t}</summary>{children}</details>;
 
-function Guide() {
+function Guide({ kelas, setKelas }) {
   return (
     <div>
+      <Sec t="🎓 Mod Kelas dan pembahagian masa" open>
+        <p>Mod Kelas membuka semua misi pada peranti ini dan membolehkan permainan dimainkan tanpa memilih murid (kemajuan tidak disimpan). Sesuai untuk tayangan projektor.</p>
+        <div className="row"><button className="btn y s" onClick={() => setKelas(!kelas)}>{kelas ? '🔓 Mod Kelas: HIDUP (klik untuk matikan)' : '🔒 Mod Kelas: MATI (klik untuk hidupkan)'}</button></div>
+        {kelas && (
+          <div className="row">
+            {[['story', 'Cerita'], ['brief', 'Taklimat'], ['m1', 'Misi 1'], ['m2', 'Misi 2'], ['m3', 'Misi 3'], ['m4', 'Misi 4'], ['final', 'Rumusan akhir']].map(([r, x]) => (
+              <button key={r} className="btn g s" onClick={() => go(r)}>{x}</button>
+            ))}
+          </div>
+        )}
+        <ul>
+          <li><b>Dalam kelas (kira-kira 12 minit):</b> cerita, taklimat, Misi 1 dan Misi 2.</li>
+          <li><b>Pengukuhan (waktu lain):</b> Misi 3, Misi 4 dan rumusan akhir. Murid memilih profil sendiri supaya kemajuan direkodkan.</li>
+        </ul>
+      </Sec>
       <Sec t="📘 Maklumat pengajaran" open>
         <ul>
           <li><b>Mata pelajaran:</b> Asas Sains Komputer, Tingkatan 1</li>
@@ -164,7 +183,7 @@ function Guide() {
       </Sec>
       <Sec t="🗺️ Ringkasan misi">
         <ul>
-          <li><b>Misi 1 Pusat Kawalan (leraian):</b> membahagikan 9 kad kepada 3 bahagian dan mengetepikan 2 kad tidak berkaitan.</li>
+          <li><b>Misi 1 Pusat Kawalan (leraian):</b> murid <b>mengelaskan pelan pembaikan</b> kepada 3 bahagian dan mengetepikan 2 kad tidak berkaitan. Pelan portal dilaksanakan dalam Misi 4.</li>
           <li><b>Misi 2 Jambatan Data (langkah tertib):</b> menyusun 5 langkah yang bergantung antara satu sama lain.</li>
           <li><b>Misi 3 Menara Komunikasi (semak pelan):</b> mengesan tugasan yang tertinggal, kemudian membetulkan urutan.</li>
           <li><b>Misi 4 Portal Pulang (gabungan):</b> leraikan, susun langkah, kemudian terangkan dengan kata-kata sendiri.</li>
@@ -174,7 +193,7 @@ function Guide() {
         <ul>
           <li><b>Misi 1:</b> Kuasa (periksa sumber tenaga, sambung kabel kuasa, uji bekalan kuasa). Komunikasi (periksa antena, sambung pemancar, uji penghantaran mesej). Portal (kumpul serpihan kod, pasang pada panel, uji portal). Diketepikan: mewarna dinding dan memilih lagu latar.</li>
           <li><b>Misi 2:</b> periksa kabel → sambung kabel → hidupkan kuasa → uji kestabilan → benarkan Daisy menyeberang.</li>
-          <li><b>Misi 3:</b> tugasan tertinggal ialah menyambung antena kepada pemancar. Urutan: hidupkan kuasa → hidupkan pemancar → sambung antena → hantar mesej ujian → semak mesej diterima.</li>
+          <li><b>Misi 3:</b> tugasan tertinggal ialah menyambung antena kepada pemancar. Urutan: sambung antena → hidupkan kuasa → hidupkan pemancar → hantar mesej ujian → semak penerimaan.</li>
           <li><b>Misi 4:</b> tenaga (cas teras, sambung ke portal), destinasi (pilih dunia sebenar, masukkan koordinat), ujian (uji portal, benarkan Daisy masuk). Urutan fleksibel: cas sebelum sambung, pilih sebelum koordinat, kedua-dua bahagian siap sebelum ujian, ujian sebelum Daisy masuk.</li>
           <li><b>Cabaran akhir (contoh):</b> bersihkan sudut → letak rak → susun buku → hias dan tampal peraturan.</li>
         </ul>
@@ -216,7 +235,7 @@ function Guide() {
   );
 }
 
-export default function Guru({ P }) {
+export default function Guru({ P, kelas, setKelas }) {
   const [ok, setOk] = useState(unlocked);
   const [tab, setTab] = useState('board');
   if (!ok) return <Gate onOk={() => setOk(true)} />;
@@ -228,7 +247,7 @@ export default function Guru({ P }) {
         <button role="tab" aria-selected={tab === 'guide'} className={tab === 'guide' ? 'on' : ''} onClick={() => setTab('guide')}>📘 Panduan Guru</button>
         <button className="btn g s" onClick={() => { unlocked = false; setOk(false); }}>🔒 Kunci</button>
       </div>
-      {tab === 'board' ? <Board P={P} /> : <Guide />}
+      {tab === 'board' ? <Board P={P} /> : <Guide kelas={kelas} setKelas={setKelas} />}
     </div>
   );
 }

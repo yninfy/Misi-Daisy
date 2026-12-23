@@ -10,9 +10,9 @@ const seg = (a, b) => {
   return `M${a[0]} ${a[1]} C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}`;
 };
 
-export default function MapPage({ g, up }) {
+export default function MapPage({ g, up, all }) {
   const cur = NM.findIndex((_, i) => !g.done.includes(i + 1));
-  const open = (i) => i === 0 || g.done.includes(i);
+  const open = (i) => all || i === 0 || g.done.includes(i);
   // Daisy berjalan dari kedudukan terakhir (g.pos) ke misi semasa.
   const target = Math.min(cur > -1 ? cur : 3, 3);
   const [from] = useState(g.pos == null ? 0 : g.pos);

@@ -32,18 +32,15 @@ export const M2 = [
 export const M2_INIT = ['d', 'b', 'e', 'a', 'c'];
 
 export const M3 = [
-  T('k', 'Menghidupkan bekalan kuasa menara'),
+  T('a', 'Menyambungkan antena kepada pemancar'),
+  T('k', 'Menghidupkan bekalan kuasa menara', ['a'], { a: 'Komponen perlu disambungkan dahulu sebelum kuasa dihidupkan, sama seperti kabel jambatan dalam Misi 2.' }),
   T('p', 'Menghidupkan pemancar', ['k'], { k: 'Pemancar memerlukan kuasa; tanpa bekalan kuasa ia tidak boleh dihidupkan.' }),
-  T('a', 'Menyambungkan antena kepada pemancar', ['p'], { p: 'Antena disambung kepada pemancar yang sudah hidup supaya sambungan dapat diuji.' }),
-  T('h', 'Menghantar mesej ujian', ['p', 'a'], {
-    p: 'Menghantar mesej sebelum pemancar dihidupkan tidak berjaya kerana tiada alat yang menghantarnya.',
-    a: 'Mesej tidak boleh dipancar jauh jika antena belum disambung.',
-  }),
-  T('s', 'Menyemak mesej diterima', ['h'], { h: 'Mesej tidak boleh disemak sebelum ia dihantar.' }),
+  T('h', 'Menghantar mesej ujian', ['p'], { p: 'Menghantar mesej sebelum pemancar dihidupkan tidak berjaya kerana tiada alat yang menghantarnya.' }),
+  T('s', 'Menyemak penerimaan mesej', ['h'], { h: 'Penerimaan tidak boleh disemak sebelum mesej dihantar.' }),
 ];
 export const M3_INIT = ['k', 'h', 'p', 's', 'a'];
 export const M3_OPT = [
-  ['Menyambungkan antena kepada pemancar', 'Betul! Tanpa antena, isyarat pemancar tidak dapat dihantar jauh.', true],
+  ['Menyambungkan antena kepada pemancar', 'Betul! Antena mesti disambung kepada pemancar supaya isyarat dapat dihantar.', true],
   ['Mengecat menara', 'Mengecat menara tidak membantu menara menghantar mesej.'],
   ['Menukar nama menara', 'Menukar nama tidak mengubah fungsi menara.'],
   ['Memadam semua mesej lama', 'Memadam mesej menghapuskan data, bukan menyambungkan sistem.'],
@@ -64,9 +61,9 @@ export const M4A_ORDER = [3, 0, 5, 2, 1, 4];
 export const M4_INIT = ['t2', 'd2', 't1', 'c2', 'c1', 'd1'];
 
 export const RC = [
-  { big: 'Memulihkan pusat kawalan portal', k: ['Bekalan kuasa', 'Sistem komunikasi', 'Sistem portal'], ex: 'Tadi kita pecahkan tugasan memulihkan pusat kawalan kepada bekalan kuasa, komunikasi dan portal. Inilah teknik leraian.', q: 'Mengapa tugasan kecil lebih mudah diselesaikan daripada tugasan besar?', tree: true, m: 'proud' },
+  { big: 'Memulihkan pusat kawalan portal', k: ['Bekalan kuasa', 'Sistem komunikasi', 'Sistem portal'], ex: 'Tadi kita pecahkan tugasan memulihkan pusat kawalan kepada bekalan kuasa, komunikasi dan portal. Inilah teknik leraian. Kita baru mengelaskan pelan; pelan portal akan dilaksanakan dalam Misi 4.', q: 'Mengapa tugasan kecil lebih mudah diselesaikan daripada tugasan besar?', tree: true, m: 'proud' },
   { big: 'Mengaktifkan jambatan data', k: ['Periksa kabel', 'Sambung kabel', 'Hidupkan kuasa', 'Uji jambatan', 'Daisy menyeberang'], ex: 'Kita menguji jambatan sebelum menyeberang. Langkah yang tertib membantu tugasan dilaksanakan dengan betul.', q: 'Apakah akibatnya jika Daisy menyeberang sebelum jambatan diuji?', m: 'happy' },
-  { big: 'Mengaktifkan menara komunikasi', k: ['Hidupkan kuasa', 'Hidupkan pemancar', 'Sambung antena', 'Hantar mesej', 'Semak mesej'], ex: 'Pelan yang baik tidak mempunyai tugasan tertinggal dan urutannya logik. Tadi kamu menyemak leraian dan urutan sekali gus.', q: 'Bagaimanakah kamu boleh menyemak sama ada sesuatu pelan sudah lengkap?', m: 'think' },
+  { big: 'Mengaktifkan menara komunikasi', k: ['Sambung antena', 'Hidupkan kuasa', 'Hidupkan pemancar', 'Hantar mesej', 'Semak penerimaan'], ex: 'Pelan yang baik tidak mempunyai tugasan tertinggal dan urutannya logik. Tadi kamu menyemak leraian dan urutan sekali gus.', q: 'Bagaimanakah kamu boleh menyemak sama ada sesuatu pelan sudah lengkap?', m: 'think' },
   { big: 'Menyediakan portal untuk perjalanan pulang', k: ['Menyediakan tenaga portal', 'Menetapkan destinasi', 'Menguji dan menggunakan portal'], ex: 'Kali ini kita gabungkan dua kemahiran: pecahkan tugasan besar dahulu, kemudian susun langkahnya secara tertib.', q: 'Berikan satu tugasan harian yang perlu dileraikan dan disusun langkahnya.', tree: true, m: 'proud' },
 ];
 
@@ -91,4 +88,16 @@ export const RATE = {
   faham: ['😄', 'Faham', 'Hebat! Kamu sudah bersedia untuk misi seterusnya.', 'proud'],
   hampir: ['🙂', 'Hampir faham', 'Tidak mengapa! Kamu boleh mengulang misi ini untuk mengukuhkan kefahaman.', 'think'],
   ulang: ['🤔', 'Perlu ulang', 'Tiada masalah. Baca semula taklimat, kemudian cuba misi ini sekali lagi bersama saya.', 'determined'],
+};
+
+export const BEZA = {
+  q: 'Apakah perbezaan antara meleraikan tugasan dengan menyusun langkah?',
+  o: [
+    'Leraian ialah menyusun langkah, manakala langkah tertib ialah memecahkan tugasan.',
+    'Leraian ialah memecahkan tugasan kepada bahagian kecil, manakala langkah tertib ialah menentukan urutan melaksanakannya.',
+    'Kedua-duanya sama sahaja; hanya namanya yang berbeza.',
+  ],
+  ok: 1,
+  yes: 'Tepat! Leraian memecahkan tugasan, manakala langkah tertib menentukan urutan pelaksanaannya.',
+  no: 'Belum tepat. Ingat: leraian memecahkan tugasan kepada bahagian, dan langkah tertib menentukan urutannya. Cuba lagi.',
 };

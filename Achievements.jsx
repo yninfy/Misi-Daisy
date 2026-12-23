@@ -1,7 +1,10 @@
 import { BADGES, NM } from './data.js';
 import { sum } from './Final.jsx';
+import { accOf } from './storage.js';
 
 export default function Achievements({ g, profile }) {
+  const L = accOf(g, 'm1', 'm3a', 'm4a');
+  const U = accOf(g, 'm2', 'm3b', 'm4b');
   const sh = Math.min(g.done.filter((x) => x < 4).length, 3);
   return (
     <div>
@@ -30,8 +33,8 @@ export default function Achievements({ g, profile }) {
       <div className="pn">
         <h3>Kemahiran</h3>
         <ul>
-          <li><b>Leraian:</b> {sum(g.at, 'm1', 'm3a', 'm4a')} percubaan semak, {sum(g.hn, 'm1', 'm3a', 'm4a')} petunjuk.</li>
-          <li><b>Langkah tertib:</b> {sum(g.at, 'm2', 'm3b', 'm4b')} percubaan semak, {sum(g.hn, 'm2', 'm3b', 'm4b')} petunjuk.</li>
+          <li><b>Leraian:</b> {sum(g.at, 'm1', 'm3a', 'm4a')} percubaan semak, {sum(g.hn, 'm1', 'm3a', 'm4a')} petunjuk. Subtugasan dikelaskan dengan betul pada percubaan pertama: {L.c}/{L.t}.</li>
+          <li><b>Langkah tertib:</b> {sum(g.at, 'm2', 'm3b', 'm4b')} percubaan semak, {sum(g.hn, 'm2', 'm3b', 'm4b')} petunjuk. Hubungan urutan dipenuhi pada percubaan pertama: {U.c}/{U.t}.</li>
         </ul>
         <ul>
           {NM.map((m, i) => (

@@ -32,9 +32,9 @@ const del = (k) => {
 };
 
 export const AVATARS = ['🦊', '🐼', '🐯', '🦄', '🐸', '🐙', '🚀', '⚽'];
-export const fresh = () => ({ done: [], at: {}, hn: {}, ans: {}, started: false });
+export const fresh = () => ({ done: [], at: {}, hn: {}, ans: {}, acc: {}, started: false });
 const loadG = (id) => (id ? { ...fresh(), ...read(PK(id), {}) } : fresh());
-const copy = (p) => ({ ...p, done: [...p.done], at: { ...p.at }, hn: { ...p.hn }, ans: { ...p.ans } });
+const copy = (p) => ({ ...p, done: [...p.done], at: { ...p.at }, hn: { ...p.hn }, ans: { ...p.ans }, acc: { ...(p.acc || {}) } });
 
 export function useProgress() {
   const [reg, setReg] = useState(() => read(REG, { profiles: [], cur: null }));
@@ -79,3 +79,15 @@ export const inc = (up, f, k) =>
     s[f][k] = (s[f][k] || 0) + 1;
     return s;
   });
+
+// Ketepatan percubaan pertama: jumlah subtugasan dikelaskan betul / hubungan urutan dipenuhi.
+export const accOf = (d, ...k) =>
+  k.reduce((a, x) => { const v = (d.acc || {})[x]; return v ? { c: a.c + v.c, t: a.t + v.t } : a; }, { c: 0, t: 0 });
+
+// Mod Kelas (guru): buka semua misi dan tidak perlu pilih murid. Disimpan pada peranti.
+const KM = 'misi-daisy-kelas';
+export function useKelas() {
+  const [on, setOn] = useState(() => read(KM, false));
+  const set = (v) => { write(KM, v); setOn(v); };
+  return [on, set];
+}

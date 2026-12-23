@@ -32,13 +32,17 @@ export default function Order({ k, steps, init, onOk, up, hint, onBad, onUse }) 
     inc(up, 'at', k);
     const m = [];
     const b = [];
+    let tot = 0;
+    let okc = 0;
     o.forEach((id, i) =>
       (S[id].after || []).forEach((p) => {
-        if (o.indexOf(p) > i) { m.push(S[id].w[p]); b.push(id); }
+        tot += 1;
+        if (o.indexOf(p) > i) { m.push(S[id].w[p]); b.push(id); } else okc += 1;
       })
     );
+    up((s) => { if (!s.acc[k]) s.acc[k] = { c: okc, t: tot }; return s; });
     if (!m.length) onOk();
-    else { setMsg(m.slice(0, 2)); setBad(b); if (onBad) onBad(k); }
+    else { setMsg(m.slice(0, 2)); setBad(b); if (onBad) onBad(k, hint); }
   };
 
   return (

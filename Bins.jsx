@@ -42,10 +42,11 @@ export default function Bins({ k, bins, items, onOk, up, hint, onBad, onUse }) {
     }
     inc(up, 'at', k);
     const b = items.filter((i) => loc[i.id] !== i.b).map((i) => i.id);
+    up((s) => { if (!s.acc[k]) s.acc[k] = { c: items.length - b.length, t: items.length }; return s; });
     if (!b.length) onOk();
     else {
       setBad(b);
-      if (onBad) onBad(k);
+      if (onBad) onBad(k, hint);
       setMsg(`${b.length} kad belum tepat (bertanda merah). Fikir: kad ini membantu bahagian yang mana? Kad yang tidak berkaitan perlu diketepikan.`);
     }
   };

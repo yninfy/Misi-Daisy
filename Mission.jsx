@@ -14,12 +14,14 @@ export default function Mission({ n, g, up }) {
   useEffect(() => setMood(null), [ph]);
   const [pop, setPop] = useState(null);
   const win = (t, then) => setPop({ id: Date.now(), m: 'cheer', t, ok: true, then });
-  const bad = (k) => {
+  const bad = (k, h) => {
     const c = (tries.current[k] = (tries.current[k] || 0) + 1);
-    setMood(c >= 3 ? 'sad' : 'worry');
-    setPop({ id: Date.now(), ok: false, ...(c >= 3
-      ? { m: 'sad', t: 'Jangan putus asa, kamu boleh! Cuba tekan Petunjuk.' }
-      : { m: 'worry', t: c === 2 ? 'Hampir! Baca penjelasan merah dan cuba lagi.' : 'Alamak, belum tepat! Baca penjelasan dan cuba lagi.' }) });
+    setMood(c >= 2 ? 'determined' : 'think');
+    let p;
+    if (c >= 3) p = h ? { m: 'think', t: `Mari fikir bersama. ${h}` } : { m: 'determined', t: 'Jom cuba lagi, kita boleh buat!' };
+    else if (c === 2) p = { m: 'determined', t: 'Hampir! Baca penjelasan merah, kita boleh buat!' };
+    else p = { m: 'think', t: 'Hmm, belum tepat. Baca penjelasan dan cuba lagi.' };
+    setPop({ id: Date.now(), ok: false, ...p });
   };
   const think = () => setMood('think');
   const [fb, setFb] = useState(null);
@@ -51,10 +53,13 @@ export default function Mission({ n, g, up }) {
   let say;
   let body;
   if (n === 1) {
-    say = ['worry', 'Pusat kawalan terlalu besar untuk dibaiki sekali gus! Bantu saya pecahkan kepada tiga bahagian. Hati-hati, ada kad yang tidak berkaitan.'];
+    say = ['worry', 'Pusat kawalan terlalu besar untuk dibaiki sekali gus! Kita belum membaiki apa-apa lagi. Tugas kamu ialah mengelaskan pelan pembaikan kepada tiga bahagian. Pelan portal akan kita laksanakan dalam Misi 4. Hati-hati, ada kad yang tidak berkaitan.'];
     body = (
-      <Bins k="m1" onBad={bad} onUse={think} bins={['⚡ Bekalan kuasa', '📶 Sistem komunikasi', '🌀 Sistem portal', '🗑️ Tidak diperlukan']} items={M1I} onOk={fin} up={up}
-        hint="Setiap bahagian ada tiga kad: periksa, sambung dan uji. Kad tentang dinding dan lagu tidak membantu memulihkan portal." />
+      <>
+        <p className="hint">Kamu sedang <b>mengelaskan pelan pembaikan</b>, bukan melaksanakannya.</p>
+        <Bins k="m1" onBad={bad} onUse={think} bins={['⚡ Bekalan kuasa', '📶 Sistem komunikasi', '🌀 Sistem portal', '🗑️ Tidak diperlukan']} items={M1I} onOk={fin} up={up}
+          hint="Fikirkan tujuan setiap kad. Adakah kad ini membantu membekalkan tenaga, menghantar mesej atau membuka portal?" />
+      </>
     );
   } else if (n === 2) {
     say = ['think', 'Jambatan ini hanya boleh dibina jika setiap langkah dibuat pada masa yang tepat. Kabel mesti dibaiki sebelum kuasa dihidupkan, dan jambatan mesti diuji sebelum saya menyeberang.'];
@@ -65,10 +70,11 @@ export default function Mission({ n, g, up }) {
       ph === 0 ? (
         <div>
           <h3>Bahagian 1: Tugasan manakah yang tertinggal?</h3>
-          <p>Pelan: kuasa → hantar mesej → hidupkan pemancar → semak mesej.</p>
+          <p>Pelan asal: kuasa → hantar mesej → hidupkan pemancar → semak penerimaan.</p>
           {M3_OPT.map((o) => (
             <button key={o[0]} className="opt" onClick={() => {
-              if (!o[2]) { inc(up, 'at', 'm3a'); bad('m3a'); } else setMood('happy');
+              up((s) => { if (!s.acc.m3a) s.acc.m3a = { c: o[2] ? 1 : 0, t: 1 }; return s; });
+              if (!o[2]) { inc(up, 'at', 'm3a'); bad('m3a', 'Perhatikan: mesej dihantar melalui pemancar dan satu alat lagi yang perlu disambung kepadanya.'); } else setMood('happy');
               setFb({ t: o[1], ok: !!o[2] });
               if (o[2]) win('Betul! Tugasan yang tertinggal ialah menyambungkan antena.', () => { setFb(null); setPh(1); });
             }}>{o[0]}</button>
@@ -79,7 +85,7 @@ export default function Mission({ n, g, up }) {
       ) : (
         <div>
           <h3>Bahagian 2: Betulkan urutan pelan</h3>
-          <Order k="m3b" onBad={bad} onUse={think} steps={M3} init={M3_INIT} onOk={fin} up={up} hint="Kuasa dahulu, kemudian pemancar. Antena disambung kepada pemancar. Mesej dihantar selepas semua siap, dan disemak paling akhir." />
+          <Order k="m3b" onBad={bad} onUse={think} steps={M3} init={M3_INIT} onOk={fin} up={up} hint="Sambung komponen dahulu, kemudian hidupkan kuasa, kemudian pemancar. Mesej dihantar selepas semua siap, dan penerimaan disemak paling akhir." />
         </div>
       );
   } else {

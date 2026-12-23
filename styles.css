@@ -171,3 +171,6 @@ header nav .btn.cur,header nav .btn.cur:hover,header nav .btn.cur:focus{backgrou
 .linkrow{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .lk{background:none;border:0;color:var(--hd);text-decoration:underline;font-size:18px;padding:6px}
 .lk:hover{color:#fff}
+.opt.okopt{border-color:var(--ok);background:rgba(74,222,128,.18)}
+.opt.badopt{border-color:var(--no);background:rgba(255,107,129,.18)}
+.opt:disabled{cursor:default}

@@ -53,7 +53,7 @@ export function Popup({ m, t, ok, onClose }) {
     onClose();
   };
   useEffect(() => {
-    const id = setTimeout(close, ok ? 1700 : 2600);
+    const id = setTimeout(close, ok ? 1700 : Math.max(2600, t.length * 55));
     const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
     window.addEventListener('keydown', key);
     return () => { clearTimeout(id); window.removeEventListener('keydown', key); };
